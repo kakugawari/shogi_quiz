@@ -99,6 +99,26 @@
 .k-hata::before { content: ""; position: absolute; left: 8px; top: 2px; bottom: 2px; width: 2.5px; border-radius: 2px; background: #8a7550; }
 .k-hata::after { content: ""; position: absolute; left: 10px; top: 3px; border-style: solid; border-width: 8px 0 8px 17px; border-color: transparent transparent transparent var(--hi); }
 .k-sensu { flex: none; display: block; }
+/* 級の表 */
+.kh-wrap { background: var(--kami-2); border: 1px solid var(--sen); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.kh { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.kh th { font-size: .7rem; font-weight: 700; color: var(--usu); text-align: left; padding: 8px 12px 6px; border-bottom: 1px solid var(--sen); }
+.kh td { padding: 7px 12px; border-top: 1px solid rgba(0, 0, 0, .05); vertical-align: middle; }
+.kh tr.kh-gaku td { font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: .84rem; font-weight: 700; padding: 5px 12px; letter-spacing: .06em; }
+.kh-kyu { white-space: nowrap; }
+.kh-kyu b { font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 1.02rem; color: var(--sumi); }
+.kh tr.is-ima .kh-kyu b { color: var(--gi); }
+.kh-fuda { display: inline-block; margin-left: 6px; font-size: .6rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; vertical-align: 2px; }
+.kh-fuda.is-fast { color: var(--shu); background: var(--shu-usu); }
+.kh-fuda.is-ima { color: #fff; background: var(--gi); }
+.kh-hi { font-variant-numeric: tabular-nums; color: var(--sumi-2); font-weight: 600; white-space: nowrap; }
+.kh-nissu { width: 42%; }
+.kh-bar { display: inline-block; width: calc(100% - 52px); height: 6px; border-radius: 3px; background: var(--kami-3); vertical-align: middle; overflow: hidden; }
+.kh-bar i { display: block; height: 100%; border-radius: 3px; background: var(--gi); opacity: .55; }
+.kh-n { display: inline-block; width: 48px; text-align: right; font-weight: 700; color: var(--sumi-2); font-variant-numeric: tabular-nums; font-size: .82rem; white-space: nowrap; }
+.kh-n.is-hayai { color: var(--shu); }
+.kh-n.is-nagai { color: var(--ai); }
+.kh tr.is-ima .kh-n { color: var(--gi); font-size: .74rem; }
 .k-ev li.is-kyujo { opacity: .7; }
 .k-cup { flex: none; width: 30px; text-align: center; font-size: 1.7rem; line-height: 1; }
 .k-chart .ev-cup { font-size: 15px; }
@@ -428,6 +448,10 @@ const KIROKU = {
     body.appendChild(el('div', 'zukan-fam', '学年ごとの歩み'));
     body.appendChild(nenpyo(chartRows));
 
+    // 級の表。上から下へ古い順。グラフを読まなくても、なった日とその級にいた日数がわかる
+    body.appendChild(el('div', 'zukan-fam', '級の表'));
+    body.appendChild(hyo(rows));
+
     // 大会・タイトル戦
     const ev = (KIROKU.dekigoto || []).map((e) => Object.assign({}, e, { d: parseDate(e.date) })).sort((a, b) => a.d - b.d);
     if (ev.length) {
@@ -651,6 +675,66 @@ const KIROKU = {
     return out;
   }
 
+  /** 級の表: 級 / なった日 / 学年 / その級にいた日数 (棒つき) / 札 */
+  function hyo(rows) {
+    const maxStay = Math.max.apply(null, rows.map((r) => r.stay)) || 1;
+    const sotsu = rows.filter((r) => !r.ima);
+    const mijikai = sotsu.length ? Math.min.apply(null, sotsu.map((r) => r.stay)) : null;
+    const nagai = sotsu.length ? Math.max.apply(null, sotsu.map((r) => r.stay)) : null;
+    const BAI = { 2: 'ダブル昇級', 3: 'トリプル昇級' };
+    const wrap = el('div', 'kh-wrap');
+    const t = el('table', 'kh');
+    const hr = el('tr');
+    for (const h of ['級', 'なった日', 'いた日数']) hr.appendChild(el('th', null, h));
+    t.appendChild(el('thead')).appendChild(hr);
+    const tb = el('tbody');
+    let nendoMae = null;
+    rows.forEach((r, i) => {
+      const nd = nendoOf(r.d);
+      const iro = gakuIro(r.d.getTime());
+      if (nd !== nendoMae) {           // 学年が変わるところに見出しの行
+        nendoMae = nd;
+        const gr = el('tr', 'kh-gaku');
+        const td = el('td', null, nenOf(nd));
+        td.colSpan = 3;
+        td.style.color = iro[1];
+        td.style.background = iro[0];
+        gr.appendChild(td);
+        tb.appendChild(gr);
+      }
+      const tr = el('tr', r.ima ? 'is-ima' : '');
+      tr.style.setProperty('--gi', iro[1]);
+      const c1 = el('td', 'kh-kyu');
+      c1.appendChild(el('b', null, r.rank));
+      // 札: ダブル昇級 / スピード昇級 / いま
+      const kaime = rows.filter((q, j) => j <= i && q.where === r.where && q.days !== null
+        && q.d.getFullYear() === r.d.getFullYear() && q.d.getMonth() === r.d.getMonth()).length
+        + (rows.some((q, j) => j < i && q.where === r.where && q.days === null
+          && q.d.getFullYear() === r.d.getFullYear() && q.d.getMonth() === r.d.getMonth()) ? 1 : 0);
+      let fuda = null;
+      if (r.ima) fuda = ['いま', 'is-ima'];
+      else if (r.days !== null && kaime >= 2) fuda = [BAI[kaime] || kaime + '回目の昇級', 'is-fast'];
+      else if (r.days !== null && r.days <= 14) fuda = ['スピード昇級', 'is-fast'];
+      if (fuda) c1.appendChild(el('span', 'kh-fuda ' + fuda[1], fuda[0]));
+      tr.appendChild(c1);
+      tr.appendChild(el('td', 'kh-hi', r.d.getFullYear() + '/' + (r.d.getMonth() + 1) + '/' + r.d.getDate()));
+      const c3 = el('td', 'kh-nissu');
+      const bar = el('span', 'kh-bar');
+      const fill = el('i');
+      fill.style.width = Math.max(3, r.stay / maxStay * 100) + '%';
+      bar.appendChild(fill);
+      c3.appendChild(bar);
+      const n = el('span', 'kh-n' + (!r.ima && r.stay === mijikai ? ' is-hayai' : !r.ima && r.stay === nagai ? ' is-nagai' : ''),
+        r.stay + '日');
+      c3.appendChild(n);
+      tr.appendChild(c3);
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    wrap.appendChild(t);
+    return wrap;
+  }
+
   function rankName(v) {
     const K = ['', '初', '二', '三', '四', '五', '六', '七', '八', '九'];
     return v < 0 ? (-v) + '級' : (K[v] || v) + '段';
@@ -681,7 +765,7 @@ const KIROKU = {
     const BASE = 20;            // どの級にもある横の長さ (● どうしがくっつかないように)
     const PX_DAY = 1.5;         // 1 日ぶんの横の長さ
     const segW = (r) => BASE + r.stay * PX_DAY;
-    const ROW_H = 26;           // 1 級ぶんの高さ。1 段ずつ上がっていくのが見えるように大きめ
+    const ROW_H = 13;           // 1 級ぶんの高さ。1 画面をうめないよう低め (日付と日数は下の「級の表」でも見られる)
     const AXIS = 42;            // 左の目盛り (すべらせても動かない) のはば
     const PAD_L = AXIS + 130, PAD_R = 150, TOP = 84, BOTTOM = 72;
     const NS = 'http://www.w3.org/2000/svg';
@@ -759,6 +843,8 @@ const KIROKU = {
     // 階段の字がある所: 級ごとに [左, 右, 上]
     // 札 (ダブル昇級など) は級の名前のさらに左に出るので、そのぶん左に広くとる
     const kaidan = rows.map((r, i) => [xs[i] - 190, xs[i] + segW(r) + (r.ima ? 40 : 0), y(r) - 32]);
+    // 階段の下の字 (日付・年・いちばん短い/長い の札) がある所: [左, 右, 下]
+    const kaidanShita = rows.map((r, i) => [xs[i] - 10, xs[i] + Math.max(segW(r), 100), y(r) + 60]);
     const placedEv = [];
     const kh = 22, kw = 18;   // 大会が多いので、印と字は小さめ (積みあがりすぎないように)
     for (const e of evs) {
@@ -768,19 +854,26 @@ const KIROKU = {
       const mx = xOfDate(t), my = y(at);
       const tx = evX(e), w = nameW(e);
       const xa = Math.min(tx - w / 2, mx - 22), xb = Math.max(tx + w / 2, mx + 22);   // 扇子は横に広い
+      const aku = (yy) => !placedEv.some((p) => p.xa < xb && p.xb > xa && p.top < yy + kh + 4 && p.bottom > yy - 28 - 4);
+      // まず階段の上を探す。上がつまっていて絵の上にはみ出すなら、階段の下の空いている所に置く
+      // (絵が縦にのびすぎないように。下は、いまの級より低い段がまるごと空いている)
       let base = my - 24;
       for (const k of kaidan) if (k[0] < xb && k[1] > xa) base = Math.min(base, k[2]);
       let ky = base - kh - 2;
-      // 前の大会の字とぶつかるなら、上へずらす
-      for (let guard = 0; guard < 80; guard++) {
-        const top = ky - 28, bottom = ky + kh;
-        if (!placedEv.some((p) => p.xa < xb && p.xb > xa && p.top < bottom + 4 && p.bottom > top - 4)) break;
-        ky -= 6;
+      for (let guard = 0; guard < 80 && !aku(ky); guard++) ky -= 6;
+      let shita = false;
+      if (ky - 28 < 56) {
+        let low = my + 62;                                   // 日付・年・札より下
+        for (const k of kaidanShita) if (k[0] < xb && k[1] > xa) low = Math.max(low, k[2]);
+        let k2 = low + 28;
+        for (let guard = 0; guard < 80 && !aku(k2); guard++) k2 += 6;
+        if (k2 + kh < H - 16) { ky = k2; shita = true; }
       }
       placedEv.push({ xa: xa, xb: xb, top: ky - 28, bottom: ky + kh });
       const g = s('g', { class: 'mi-ev' });
       const kx = mx;
-      if (ky + kh + 2 < my - 19) g.appendChild(s('line', { x1: mx, x2: mx, y1: ky + kh + 2, y2: my - 19, class: 'mi-ev-pole' }));
+      if (!shita && ky + kh + 2 < my - 19) g.appendChild(s('line', { x1: mx, x2: mx, y1: ky + kh + 2, y2: my - 19, class: 'mi-ev-pole' }));
+      if (shita) g.appendChild(s('line', { x1: mx, x2: mx, y1: my + 4, y2: ky - 30, class: 'mi-ev-pole' }));
       g.appendChild(shirushi(s, e, kx, ky, kh, t, 'mi-ev'));
       // 字は印の上に、大会の名前 → 日付 の順で積む (横に置くと、どの印の日付か分かりにくい)
       g.appendChild(s('text', { x: tx, y: ky - 16, 'text-anchor': 'middle', class: 'mi-ev-name' }, e.name));
