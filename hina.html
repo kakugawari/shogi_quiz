@@ -100,6 +100,16 @@
 .k-hata::after { content: ""; position: absolute; left: 10px; top: 3px; border-style: solid; border-width: 8px 0 8px 17px; border-color: transparent transparent transparent var(--hi); }
 .k-sensu { flex: none; display: block; }
 /* 級の表 */
+.ks-wrap { display: grid; gap: 8px; }
+.ks-card { background: var(--kami-2); border: 1px solid #e6d5a0; border-radius: 12px; padding: 10px 14px 8px; box-shadow: var(--shadow); }
+.ks-head { display: flex; align-items: center; gap: 12px; }
+.ks-t b { display: block; font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 1.05rem; color: #7a5a18; }
+.ks-t span { font-size: .72rem; font-weight: 500; color: var(--usu); }
+.ks-dl { display: grid; grid-template-columns: 5.5em 1fr; gap: 3px 10px; margin: 8px 0 2px; padding-top: 8px; border-top: 1px dashed rgba(201, 166, 90, .35); font-size: .8rem; }
+.ks-dl dt { color: var(--usu); font-weight: 500; }
+.ks-dl dd { margin: 0; color: var(--sumi-2); font-weight: 700; }
+.ks-dl dd.is-mada { color: var(--sen-2); }
+.ks-empty { font-size: .8rem; color: var(--usu); text-align: center; padding: 14px; background: var(--kami-2); border: 1px dashed var(--sen-2); border-radius: 12px; }
 .kh-wrap { background: var(--kami-2); border: 1px solid var(--sen); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
 .kh { width: 100%; border-collapse: collapse; font-size: .86rem; }
 .kh th { font-size: .7rem; font-weight: 700; color: var(--usu); text-align: left; padding: 8px 12px 6px; border-bottom: 1px solid var(--sen); }
@@ -223,6 +233,8 @@ const KIROKU = {
   //   jun: 1 / 2 / 3 … 優勝・準優勝・3位。どれも駒のかわりに 🏆 を出す
   //   (jun の無い大会は、その学年の色の小旗。koma を書いた大会 (香成戦) だけは金の駒)
   //   note … グラフの日付の横にも出すひとこと (はじめての大会 など)
+  //   指導対局 (shu: 'shido') には、わかれば次も書ける。下の「棋士との指導対局」に出る (書いていない所は —)
+  //     taikai … どの大会・どこで   teai … 手合い (六枚落ち など)   shobu … 勝ち / 負け   memo … ひとこと
   //   shu: 'shido' … 指導対局 (金の扇子の印)   'hajime' … はじめての将棋 (🌱)   'kyujo' … 休場 (灰色の小旗)
   dekigoto: [
     { date: '2023-08-10', name: 'はじめての将棋', kekka: '将棋をはじめた日', shu: 'hajime' },
@@ -260,9 +272,12 @@ const KIROKU = {
     { date: '2026-06-28', name: '中日新聞将棋 B級', kekka: '出場' },
     { date: '2026-07-12', name: '初段免状戦', kekka: '出場' },
     { date: '2026-08-08', name: '名古屋城こども王位戦', kekka: '出場' },
+    { date: '2026-08-08', name: '竹内指導棋士', kekka: '指導対局', shu: 'shido', taikai: '名古屋城こども王位戦' },
     { date: '2026-08-10', name: '関西将棋会館道場', kekka: '出場' },
     { date: '2026-10-31', name: 'テーブルマーク東海', kekka: 'ベスト16' },
     { date: '2026-11-08', name: 'ペコちゃんこども将棋塾', kekka: '出場' },
+    { date: '2026-11-08', name: '藤井聡太さん', kekka: '指導対局', shu: 'shido', taikai: 'ペコちゃんこども将棋塾' },
+    { date: '2026-11-08', name: '佐々木勇気さん', kekka: '指導対局', shu: 'shido', taikai: 'ペコちゃんこども将棋塾' },
     { date: '2026-11-23', name: '詰将棋選手権', kekka: '3位', jun: 3 },
   ],
   rows: [
@@ -452,6 +467,10 @@ const KIROKU = {
     body.appendChild(el('div', 'zukan-fam', '級の表'));
     body.appendChild(hyo(rows));
 
+    // 棋士との指導対局 (大会などで棋士に教わった記録)。中身は dekigoto の shu: 'shido' から
+    body.appendChild(el('div', 'zukan-fam', '棋士との指導対局'));
+    body.appendChild(shidoHyo((KIROKU.dekigoto || []).filter((e) => e.shu === 'shido')));
+
     // 大会・タイトル戦
     const ev = (KIROKU.dekigoto || []).map((e) => Object.assign({}, e, { d: parseDate(e.date) })).sort((a, b) => a.d - b.d);
     if (ev.length) {
@@ -572,8 +591,16 @@ const KIROKU = {
       const butsukaru = (yy) => okiba.some((p) => Math.abs(p[0] - kx) < (ew + p[2]) / 2 + 1 && Math.abs(p[1] - yy) < kh + 1)
         || tsubu.some((p) => Math.abs(p[0] - kx) < kw / 2 + 6 && p[1] > yy - 6 && p[1] < yy + kh + 6);
       for (let g = 0; g < 30 && butsukaru(ky); g++) ky -= 6;
+      // 上にはみ出すなら、線の下の空いている所に置く
+      let shita = false;
+      if (ky < 4) {
+        let k2 = y(at.v) + 8;
+        for (let g = 0; g < 30 && butsukaru(k2); g++) k2 += 6;
+        if (k2 + kh < H - B) { ky = k2; shita = true; }
+      }
       okiba.push([kx, ky, ew]);
-      if (ky + kh + 1 < y(at.v) - 4) svg.appendChild(s('line', { x1: kx, x2: kx, y1: ky + kh + 1, y2: y(at.v) - 4, class: 'ev-pole' }));
+      if (!shita && ky + kh + 1 < y(at.v) - 4) svg.appendChild(s('line', { x1: kx, x2: kx, y1: ky + kh + 1, y2: y(at.v) - 4, class: 'ev-pole' }));
+      if (shita && ky - 1 > y(at.v) + 4) svg.appendChild(s('line', { x1: kx, x2: kx, y1: y(at.v) + 4, y2: ky - 1, class: 'ev-pole' }));
       svg.appendChild(shirushi(s, e, kx, ky, shuOf(e) === 'shido' ? 11 : kh, t, 'ev'));
     }
 
@@ -673,6 +700,38 @@ const KIROKU = {
       out.set(e, lv);
     }
     return out;
+  }
+
+  /** 棋士との指導対局の枠。1 回 1 枚: 棋士・日付・学年 と、大会・手合い・勝ち負け・ひとこと (未記入は —) */
+  function shidoHyo(list) {
+    const wrap = el('div', 'ks-wrap');
+    if (!list.length) {
+      wrap.appendChild(el('p', 'ks-empty', 'まだ記録がありません'));
+      return wrap;
+    }
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, at) => { const n = document.createElementNS(NS, tag); for (const q in at) n.setAttribute(q, at[q]); return n; };
+    for (const e of list.slice().sort((a, b) => parseDate(a.date) - parseDate(b.date))) {
+      const d = parseDate(e.date);
+      const card = el('div', 'ks-card');
+      const head = el('div', 'ks-head');
+      const sv = mk('svg', { viewBox: '0 0 50 30', width: 30, height: 18, class: 'k-sensu' });
+      sv.appendChild(sensu(mk, 25, 2, 26));
+      head.appendChild(sv);
+      const t = el('div', 'ks-t');
+      t.appendChild(el('b', null, e.name));
+      t.appendChild(el('span', null, d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日　' + nenOf(nendoOf(d))));
+      head.appendChild(t);
+      card.appendChild(head);
+      const dl = el('dl', 'ks-dl');
+      for (const [k, v] of [['大会・場所', e.taikai], ['手合い', e.teai], ['勝ち負け', e.shobu], ['ひとこと', e.memo]]) {
+        dl.appendChild(el('dt', null, k));
+        dl.appendChild(el('dd', v ? '' : 'is-mada', v || '—'));
+      }
+      card.appendChild(dl);
+      wrap.appendChild(card);
+    }
+    return wrap;
   }
 
   /** 級の表: 級 / なった日 / 学年 / その級にいた日数 (棒つき) / 札 */
