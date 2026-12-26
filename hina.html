@@ -144,6 +144,8 @@
 }
 .k-ev-b b { display: block; font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 1.05rem; color: #7a5a18; }
 .k-ev-b span { font-size: .72rem; font-weight: 500; color: var(--usu); }
+.k-ev-b .k-biko { display: block; margin-top: 3px; font-size: .74rem; font-weight: 700; color: var(--sumi-2); line-height: 1.5; }
+.k-biko i { font-style: normal; font-size: .62rem; font-weight: 700; color: #7a5a18; background: #f6ecd0; border-radius: 4px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; }
 .michi-nav { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--sen); }
 .michi-btn {
   font: inherit; font-size: .74rem; color: var(--sumi-2); cursor: pointer; padding: 5px 12px;
@@ -233,7 +235,9 @@ const KIROKU = {
   //   jun: 1 / 2 / 3 … 優勝・準優勝・3位。どれも駒のかわりに 🏆 を出す
   //   (jun の無い大会は、その学年の色の小旗。koma を書いた大会 (香成戦) だけは金の駒)
   //   note … グラフの日付の横にも出すひとこと (はじめての大会 など)
-  //   指導対局 (shu: 'shido') には、わかれば次も書ける。下の「棋士との指導対局」に出る (書いていない所は —)
+  //   大会の中で指導対局をしてもらったら、その大会に shido: ['棋士の名前', …] と書く。
+  //     一覧の大会の札に「備考」として出る (印は増やさない)。biko: '…' で、ほかのひとことも書ける
+  //   大会とは別の指導対局 (shu: 'shido') には、わかれば次も書ける。下の「棋士との指導対局」に出る (書いていない所は —)
   //     taikai … どの大会・どこで   teai … 手合い (六枚落ち など)   shobu … 勝ち / 負け   memo … ひとこと
   //   shu: 'shido' … 指導対局 (金の扇子の印)   'hajime' … はじめての将棋 (🌱)   'kyujo' … 休場 (灰色の小旗)
   dekigoto: [
@@ -271,13 +275,10 @@ const KIROKU = {
     { date: '2026-06-13', name: '将棋フェス 中級者', kekka: '優勝', jun: 1 },  // 令和8年6月13日 (4年生)
     { date: '2026-06-28', name: '中日新聞将棋 B級', kekka: '出場' },
     { date: '2026-07-12', name: '初段免状戦', kekka: '出場' },
-    { date: '2026-08-08', name: '名古屋城こども王位戦', kekka: '出場' },
-    { date: '2026-08-08', name: '竹内指導棋士', kekka: '指導対局', shu: 'shido', taikai: '名古屋城こども王位戦' },
+    { date: '2026-08-08', name: '名古屋城こども王位戦', kekka: '出場', shido: ['竹内指導棋士'] },
     { date: '2026-08-10', name: '関西将棋会館道場', kekka: '出場' },
     { date: '2026-10-31', name: 'テーブルマーク東海', kekka: 'ベスト16' },
-    { date: '2026-11-08', name: 'ペコちゃんこども将棋塾', kekka: '出場' },
-    { date: '2026-11-08', name: '藤井聡太さん', kekka: '指導対局', shu: 'shido', taikai: 'ペコちゃんこども将棋塾' },
-    { date: '2026-11-08', name: '佐々木勇気さん', kekka: '指導対局', shu: 'shido', taikai: 'ペコちゃんこども将棋塾' },
+    { date: '2026-11-08', name: 'ペコちゃんこども将棋塾', kekka: '出場', shido: ['藤井聡太さん', '佐々木勇気さん'] },
     { date: '2026-11-23', name: '詰将棋選手権', kekka: '3位', jun: 3 },
     { date: '2026-12-26', name: '岩佐杯', kekka: 'ベスト8' },
   ],
@@ -498,6 +499,16 @@ const KIROKU = {
         b.appendChild(el('b', null, e.name));
         b.appendChild(el('span', null, e.d.getFullYear() + '年' + (e.d.getMonth() + 1) + '月' + e.d.getDate() + '日　'
           + nenOf(nendoOf(e.d)) + (e.kekka ? '　' + e.kekka : '')));
+        // 備考: 大会の中でしてもらった指導対局と、ひとこと
+        const biko = [];
+        if (e.shido && e.shido.length) biko.push('指導対局：' + e.shido.join('・'));
+        if (e.biko) biko.push(e.biko);
+        if (biko.length) {
+          const bk = el('span', 'k-biko');
+          bk.appendChild(el('i', null, '備考'));
+          bk.appendChild(document.createTextNode(biko.join('　')));
+          b.appendChild(bk);
+        }
         li.appendChild(b);
         ul.appendChild(li);
       }
