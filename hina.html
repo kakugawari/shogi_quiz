@@ -272,9 +272,12 @@ const KIROKU = {
     { date: '2026-06-28', name: '中日新聞将棋 B級', kekka: '出場' },
     { date: '2026-07-12', name: '初段免状戦', kekka: '出場' },
     { date: '2026-08-08', name: '名古屋城こども王位戦', kekka: '出場' },
+    { date: '2026-08-08', name: '竹内指導棋士', kekka: '指導対局', shu: 'shido', taikai: '名古屋城こども王位戦' },
     { date: '2026-08-10', name: '関西将棋会館道場', kekka: '出場' },
     { date: '2026-10-31', name: 'テーブルマーク東海', kekka: 'ベスト16' },
     { date: '2026-11-08', name: 'ペコちゃんこども将棋塾', kekka: '出場' },
+    { date: '2026-11-08', name: '藤井聡太さん', kekka: '指導対局', shu: 'shido', taikai: 'ペコちゃんこども将棋塾' },
+    { date: '2026-11-08', name: '佐々木勇気さん', kekka: '指導対局', shu: 'shido', taikai: 'ペコちゃんこども将棋塾' },
     { date: '2026-11-23', name: '詰将棋選手権', kekka: '3位', jun: 3 },
   ],
   rows: [
@@ -588,8 +591,16 @@ const KIROKU = {
       const butsukaru = (yy) => okiba.some((p) => Math.abs(p[0] - kx) < (ew + p[2]) / 2 + 1 && Math.abs(p[1] - yy) < kh + 1)
         || tsubu.some((p) => Math.abs(p[0] - kx) < kw / 2 + 6 && p[1] > yy - 6 && p[1] < yy + kh + 6);
       for (let g = 0; g < 30 && butsukaru(ky); g++) ky -= 6;
+      // 上にはみ出すなら、線の下の空いている所に置く
+      let shita = false;
+      if (ky < 4) {
+        let k2 = y(at.v) + 8;
+        for (let g = 0; g < 30 && butsukaru(k2); g++) k2 += 6;
+        if (k2 + kh < H - B) { ky = k2; shita = true; }
+      }
       okiba.push([kx, ky, ew]);
-      if (ky + kh + 1 < y(at.v) - 4) svg.appendChild(s('line', { x1: kx, x2: kx, y1: ky + kh + 1, y2: y(at.v) - 4, class: 'ev-pole' }));
+      if (!shita && ky + kh + 1 < y(at.v) - 4) svg.appendChild(s('line', { x1: kx, x2: kx, y1: ky + kh + 1, y2: y(at.v) - 4, class: 'ev-pole' }));
+      if (shita && ky - 1 > y(at.v) + 4) svg.appendChild(s('line', { x1: kx, x2: kx, y1: y(at.v) + 4, y2: ky - 1, class: 'ev-pole' }));
       svg.appendChild(shirushi(s, e, kx, ky, shuOf(e) === 'shido' ? 11 : kh, t, 'ev'));
     }
 
