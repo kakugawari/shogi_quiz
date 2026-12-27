@@ -145,6 +145,7 @@
 .k-ev-b b { display: block; font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 1.05rem; color: #7a5a18; }
 .k-ev-b span { font-size: .72rem; font-weight: 500; color: var(--usu); }
 .k-ev-b .k-biko { display: block; margin-top: 3px; font-size: .74rem; font-weight: 700; color: var(--sumi-2); line-height: 1.5; }
+.k-ev-b .k-biko-n { display: inline-block; font-size: inherit; font-weight: inherit; color: inherit; }
 .k-biko i { font-style: normal; font-size: .62rem; font-weight: 700; color: #7a5a18; background: #f6ecd0; border-radius: 4px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; }
 .michi-nav { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--sen); }
 .michi-btn {
@@ -247,17 +248,17 @@ const KIROKU = {
     { date: '2024-08-03', name: '名古屋城こども王位戦', kekka: '休場', shu: 'kyujo' },
     { date: '2024-09-29', name: '赤旗 C級', kekka: '3位', jun: 3 },
     { date: '2024-11-02', name: 'テーブルマーク東海', kekka: '出場' },
-    { date: '2024-11-03', name: '四日市一番街 D級', kekka: '3位', jun: 3 },
+    { date: '2024-11-03', name: '四日市一番街 D級', kekka: '3位', jun: 3, shido: ['澤田真吾さん'] },
     { date: '2024-12-08', name: '将棋連盟100周年大会', kekka: '出場' },
     { date: '2024-12-21', name: '康光さん', kekka: '指導対局', shu: 'shido' },
     { date: '2024-12-28', name: 'いせ冬休み C2級', kekka: '準優勝', jun: 2 },
-    { date: '2025-02-08', name: 'ちゅうでんこども将棋大会', kekka: '出場' },
+    { date: '2025-02-08', name: 'ちゅうでんこども将棋大会', kekka: '出場', shido: ['森下卓さん'] },
     { date: '2025-04-20', name: '康光さん', kekka: '指導対局', shu: 'shido' },
     { date: '2025-06-14', name: '詰将棋選手権 初級者', kekka: '優勝', jun: 1 },
     { date: '2025-06-26', name: '倉敷王将戦 低学年', kekka: '出場' },
     { date: '2025-06-29', name: '小牧陣中', kekka: '3位', jun: 3 },
     { date: '2025-07-21', name: '初段免状獲得戦', kekka: '出場' },
-    { date: '2025-08-02', name: '名古屋城こども王位戦', kekka: '出場' },
+    { date: '2025-08-02', name: '名古屋城こども王位戦', kekka: '出場', shido: ['中澤沙耶さん'] },
     { date: '2025-09-28', name: '豊田自動織機杯', kekka: '出場' },
     { date: '2025-10-12', name: 'テーブルマーク東海', kekka: '出場' },
     { date: '2025-10-13', name: '3月のライオン', kekka: '優勝', jun: 1 },
@@ -265,10 +266,10 @@ const KIROKU = {
     { date: '2025-11-03', name: '四日市一番街 C級', kekka: '3位', jun: 3 },
     { date: '2025-11-09', name: 'テーブルマーク大阪', kekka: '出場' },
     { date: '2026-01-18', name: '香成戦', koma: '香', kekka: 'タイトル戦に出場' },  // 令和8年1月18日 (3年生)
-    { date: '2026-02-15', name: '熱田こども将棋', kekka: '出場' },
+    { date: '2026-02-15', name: '熱田こども将棋', kekka: '出場', shido: ['杉本昌隆さん'] },
     { date: '2026-02-22', name: '支部交流戦', kekka: '準優勝', jun: 2 },
     { date: '2026-03-08', name: '四日市記念公演', kekka: '出場' },
-    { date: '2026-03-21', name: 'ちゅうでんこども将棋', kekka: '出場' },
+    { date: '2026-03-21', name: 'ちゅうでんこども将棋', kekka: '出場', shido: ['武富礼衣さん', '柵木幹太さん'] },
     { date: '2026-03-29', name: '詰将棋選手権', kekka: '3位', jun: 3 },
     { date: '2026-04-04', name: '柵木さん', kekka: '指導対局', shu: 'shido' },
     { date: '2026-06-07', name: '倉敷王将戦 高学年', kekka: '出場' },
@@ -278,7 +279,7 @@ const KIROKU = {
     { date: '2026-08-08', name: '名古屋城こども王位戦', kekka: '出場', shido: ['竹内指導棋士'] },
     { date: '2026-08-10', name: '関西将棋会館道場', kekka: '出場' },
     { date: '2026-10-31', name: 'テーブルマーク東海', kekka: 'ベスト16' },
-    { date: '2026-11-08', name: 'ペコちゃんこども将棋塾', kekka: '出場', shido: ['藤井聡太さん', '佐々木勇気さん'] },
+    { date: '2026-11-08', name: 'ペコちゃんこども将棋塾', kekka: '出場', shido: ['藤井聡太さん', '佐々木勇気さん', '宮嶋健太さん', '武富礼衣さん', '和田はなさん'] },
     { date: '2026-11-23', name: '詰将棋選手権', kekka: '3位', jun: 3 },
     { date: '2026-12-26', name: '岩佐杯', kekka: 'ベスト8' },
   ],
@@ -501,13 +502,15 @@ const KIROKU = {
         b.appendChild(el('span', null, e.d.getFullYear() + '年' + (e.d.getMonth() + 1) + '月' + e.d.getDate() + '日　'
           + nenOf(nendoOf(e.d)) + (e.kekka ? '　' + e.kekka : '')));
         // 備考: 大会の中でしてもらった指導対局と、ひとこと
-        const biko = [];
-        if (e.shido && e.shido.length) biko.push('指導対局：' + e.shido.join('・'));
-        if (e.biko) biko.push(e.biko);
-        if (biko.length) {
+        if ((e.shido && e.shido.length) || e.biko) {
           const bk = el('span', 'k-biko');
           bk.appendChild(el('i', null, '備考'));
-          bk.appendChild(document.createTextNode(biko.join('　')));
+          if (e.shido && e.shido.length) {
+            bk.appendChild(document.createTextNode('指導対局：'));
+            // 名前の途中で行が変わらないように、1 人ずつまとめる
+            e.shido.forEach((n, j) => bk.appendChild(el('span', 'k-biko-n', n + (j < e.shido.length - 1 ? '・' : ''))));
+          }
+          if (e.biko) bk.appendChild(document.createTextNode((e.shido && e.shido.length ? '　' : '') + e.biko));
           b.appendChild(bk);
         }
         li.appendChild(b);
