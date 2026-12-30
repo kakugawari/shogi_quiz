@@ -43,12 +43,19 @@
 html, body { height: 100%; }
 /* 地の色は html にも敷く (画面の下のはしまで和紙の色にする) */
 html { background-color: var(--kami); }
-/* 時計や電池の帯 (上の安全域) の下に、地と同じ色の板を置く。
+/* 時計や電池の帯 (上の安全域) に、すりガラスの板を置く。
    帯の下まで描く設定 (black-translucent) にしているので、これが無いと
-   下へすべらせた中身が時計と重なる */
+   下へすべらせた中身が時計と重なる。
+   不透明な板だと和紙の地とちがう色の帯に見えるので、半分すける地の色 + ぼかしにして、
+   下のはしは消えていくようにする。上にいるときは地がそのまま続いて見え、
+   すべらせたときだけ、中身がぼけて時計が読める */
 body::before {
   content: ""; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top);
-  background: var(--kami); z-index: 10; pointer-events: none;
+  background: rgba(250, 248, 243, .6);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent);
+  z-index: 10; pointer-events: none;
 }
 
 body {
