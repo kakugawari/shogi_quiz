@@ -265,7 +265,8 @@
      titles.test.js が確かめる。**1 つの列の歴史ぜんぶを裏取りできる**ので、
      新しい年度を足すときや、写しまちがいを疑ったときの答え合わせに使う。
      next は次回の防衛戦の予定。これが翌年になっている棋戦だけ、その年度は
-     もう終わっている (だから2026年度は竜王・名人・叡王・王位・王座・棋聖の6つが入っている) */
+     もう終わっている (だから2026年度は竜王・名人・叡王・王位・王座・棋聖の6つが入っている)。
+     dai1 は、まだ終わっていない年度のタイトル戦の第1局の日 (年度の表の「まだ」のかわりに出す) */
   const GENZAI = { asOf: 2026, list: [
     { key: 'ryuou',  name: '藤井聡太', ki: 6, next: '2027年10月〜' },
     { key: 'meijin', name: '藤井聡太', ki: 4, next: '2027年4月〜' },
@@ -273,8 +274,8 @@
     { key: 'oui',    name: '藤井聡太', ki: 7, next: '2027年7月〜' },
     { key: 'ouza',   name: '広瀬章人', ki: 1, next: '2027年9月〜' },
     { key: 'kisei',  name: '藤井聡太', ki: 7, next: '2027年6月〜' },
-    { key: 'kiou',   name: '藤井聡太', ki: 4, next: '2027年2月〜' },
-    { key: 'oushou', name: '藤井聡太', ki: 5, next: '2027年1月〜' }
+    { key: 'kiou',   name: '藤井聡太', ki: 4, next: '2027年2月〜', dai1: '2027-02-07' },
+    { key: 'oushou', name: '藤井聡太', ki: 5, next: '2027年1月〜', dai1: '2027-01-11' }
   ] };
 
   /* '1994後 羽生善治' を { year: 1994, term: '後', name: '羽生善治' } にほどく。
@@ -432,7 +433,7 @@
 
     $('nenpyo-note').textContent =
       'いま行われている8つのタイトルを、横にならべた年表。新しい年が上だよ。'
-      + '「まだ」は、これから指すか、まだ決まっていないところ';
+      + '日付は、これから指すタイトル戦の第1局の日。「まだ」は、まだ決まっていないところ';
     $('nenpyo-count').textContent = years.length + '年ぶん';
     $('nenpyo-range').textContent =
       years[years.length - 1] + '年度 〜 ' + years[0] + '年度。名前をおすと、その人の年表が出るよ。'
@@ -453,7 +454,12 @@
         const name = per[key].get(year);
         if (!name) {
           // 「その棋戦がまだ無かった年」と「これから指す年」は別もの。見た目も分ける
-          if (year > per[key].saigo) tr.appendChild(el('td', 'n-mada', 'まだ'));
+          if (year > per[key].saigo) {
+            // 第1局の日がわかっていれば、「まだ」のかわりに「1/11〜」と出す
+            const g = T.GENZAI.list.find((x) => x.key === key);
+            const m = g && g.dai1 && year === T.GENZAI.asOf && /^\d{4}-(\d{2})-(\d{2})$/.exec(g.dai1);
+            tr.appendChild(el('td', 'n-mada', m ? Number(m[1]) + '/' + Number(m[2]) + '〜' : 'まだ'));
+          }
           else tr.appendChild(el('td', 'n-none'));
           continue;
         }
